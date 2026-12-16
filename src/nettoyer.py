@@ -1,6 +1,3 @@
-from datetime import datetime
-from pathlib import Path
-
 import polars as pl
 
 
@@ -27,20 +24,3 @@ def nettoyer(df, debut, fin):
         .with_columns((pl.col("trip_distance") <= 0).alias("distance_nulle"))
     )
     return propres, rejets
-
-
-if __name__ == "__main__":
-    df = pl.read_parquet("data/raw/yellow_tripdata_2025-01.parquet")
-    propres, rejets = nettoyer(df, datetime(2025, 1, 1), datetime(2025, 2, 1))
-
-    assert propres.height + rejets.height == df.height
-
-    print("Lignes au départ :", df.height)
-    print("Lignes propres   :", propres.height)
-    print("Lignes rejetées  :", rejets.height)
-    print(rejets.group_by("raison_rejet").len().sort("len", descending=True))
-
-    Path("data/silver").mkdir(parents=True, exist_ok=True)
-    Path("data/quarantaine").mkdir(parents=True, exist_ok=True)
-    propres.write_parquet("data/silver/yellow_2025-01.parquet")
-    rejets.write_parquet("data/quarantaine/yellow_2025-01.parquet")

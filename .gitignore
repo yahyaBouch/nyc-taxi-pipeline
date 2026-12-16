@@ -4,3 +4,4 @@ data/
 *.parquet
 .env
 .pytest_cache/
+s3config.json

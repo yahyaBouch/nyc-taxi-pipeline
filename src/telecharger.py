@@ -23,7 +23,3 @@ def telecharger(annee, mois, dossier="data/raw"):
 
     print("Téléchargé :", fichier)
     return fichier
-
-
-if __name__ == "__main__":
-    telecharger(2025, 2)
