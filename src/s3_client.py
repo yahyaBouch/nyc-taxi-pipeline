@@ -1,6 +1,9 @@
+import io
 import os
 
 import boto3
+import polars as pl
+from botocore.exceptions import ClientError
 from dotenv import load_dotenv
 
 
@@ -18,3 +21,25 @@ def creer_client():
 def nom_bucket():
     load_dotenv()
     return os.environ["S3_BUCKET"]
+
+
+def existe(s3, cle):
+    try:
+        s3.head_object(Bucket=nom_bucket(), Key=cle)
+        return True
+    except ClientError as erreur:
+        if erreur.response["Error"]["Code"] in ("404", "NoSuchKey", "NotFound"):
+            return False
+        raise
+
+
+def lire_parquet(s3, cle):
+    objet = s3.get_object(Bucket=nom_bucket(), Key=cle)
+    contenu = objet["Body"].read()
+    return pl.read_parquet(io.BytesIO(contenu))
+
+
+def ecrire_parquet(s3, df, cle):
+    tampon = io.BytesIO()
+    df.write_parquet(tampon)
+    s3.put_object(Bucket=nom_bucket(), Key=cle, Body=tampon.getvalue())
