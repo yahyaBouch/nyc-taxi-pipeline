@@ -1,5 +1,5 @@
+from bronze import envoyer_brut, telecharger
 from silver import traiter_mois
-from telecharger import telecharger
 
 MOIS = [(2025, m) for m in range(1, 13)]
 
@@ -7,6 +7,7 @@ MOIS = [(2025, m) for m in range(1, 13)]
 def lancer(mois_a_traiter):
     for annee, mois in mois_a_traiter:
         fichier = telecharger(annee, mois)
+        envoyer_brut(fichier)
         traiter_mois(fichier)
 
 
