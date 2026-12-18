@@ -2,7 +2,6 @@ from pathlib import Path
 
 import requests
 
-
 from s3_client import creer_client, existe, nom_bucket
 
 URL = "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_{annee}-{mois:02d}.parquet"
@@ -20,8 +19,7 @@ def telecharger(annee, mois, dossier="data/raw"):
 
     temporaire = fichier.with_suffix(".part")
     with open(temporaire, "wb") as f:
-        for morceau in reponse.iter_content(chunk_size=1024 * 1024):
-            f.write(morceau)
+        f.writelines(reponse.iter_content(chunk_size=1024 * 1024))
     temporaire.replace(fichier)
 
     print("Téléchargé :", fichier)

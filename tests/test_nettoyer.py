@@ -1,6 +1,7 @@
 from datetime import datetime
 
 import polars as pl
+
 from nettoyer import nettoyer
 
 

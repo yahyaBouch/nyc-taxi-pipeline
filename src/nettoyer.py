@@ -1,6 +1,5 @@
 import polars as pl
 
-
 DISTANCE_MAX_MILES = 100
 
 
