@@ -1,0 +1,8 @@
+boto3==1.45.2
+polars==2.2.0
+psycopg2-binary==2.9.13
+pytest==9.2.0
+python-dotenv==1.2.4
+requests==2.34.2
+ruff==0.17.8
+SQLAlchemy==2.1.10
