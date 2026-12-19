@@ -1,6 +1,9 @@
 import polars as pl
 
 
+DISTANCE_MAX_MILES = 100
+
+
 def nettoyer(df, debut, fin):
     df = df.with_columns(
         pl.when(pl.col("tpep_dropoff_datetime") < pl.col("tpep_pickup_datetime"))
@@ -14,6 +17,8 @@ def nettoyer(df, debut, fin):
         .then(pl.lit("montant_negatif"))
         .when((pl.col("trip_distance") <= 0) & (pl.col("fare_amount") <= 0))
         .then(pl.lit("distance_et_prix_nuls"))
+        .when(pl.col("trip_distance") > DISTANCE_MAX_MILES)
+        .then(pl.lit("distance_aberrante"))
         .otherwise(None)
         .alias("raison_rejet")
     )
