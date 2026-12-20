@@ -1,19 +1,10 @@
-from datetime import date
 from functools import reduce
 
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
+from periodes import MOIS, bornes
 from spark_nettoyer import nettoyer_spark
-
-MOIS = [f"2025-{m:02d}" for m in range(1, 13)]
-
-
-def bornes(mois):
-    annee, num = map(int, mois.split("-"))
-    debut = date(annee, num, 1)
-    fin = date(annee + (num == 12), num % 12 + 1, 1)
-    return debut.isoformat(), fin.isoformat()
 
 
 def resumer_jours_spark(propres):
