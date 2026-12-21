@@ -2,6 +2,16 @@ import great_expectations as gx
 
 from s3_client import creer_client, lire_parquet
 
+COLONNES_UNIQUES = [
+    "VendorID",
+    "tpep_pickup_datetime",
+    "tpep_dropoff_datetime",
+    "PULocationID",
+    "DOLocationID",
+    "trip_distance",
+    "total_amount",
+]
+
 
 def controler(df):
     contexte = gx.get_context(mode="ephemeral")
@@ -22,6 +32,9 @@ def controler(df):
             column="trip_distance", min_value=0, max_value=100
         )
     )
+    regles.add_expectation(
+        gx.expectations.ExpectCompoundColumnsToBeUnique(column_list=COLONNES_UNIQUES)
+    )
     return lot.validate(regles)
 
 
@@ -31,7 +44,7 @@ if __name__ == "__main__":
     resultat = controler(df)
     for r in resultat.results:
         statut = "OK" if r.success else "ECHEC"
-        colonne = r.expectation_config.kwargs["column"]
+        colonne = r.expectation_config.kwargs.get("column", "doublons")
         fautives = r.result.get("unexpected_count")
         print(statut, r.expectation_config.type, colonne, "| fautives :", fautives)
     print("Lignes :", len(df), "| Succès global :", resultat.success)
