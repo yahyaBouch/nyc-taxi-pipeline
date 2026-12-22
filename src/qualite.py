@@ -1,6 +1,11 @@
 import great_expectations as gx
 
+from periodes import MOIS
 from s3_client import creer_client, lire_parquet
+
+TAUX_MIN = 0.02
+TAUX_MAX = 0.10
+REGLES_AVERTISSEMENT = ["expect_compound_columns_to_be_unique"]
 
 COLONNES_UNIQUES = [
     "VendorID",
@@ -38,13 +43,37 @@ def controler(df):
     return lot.validate(regles)
 
 
-if __name__ == "__main__":
+def taux_anormal(nb_propres, nb_rejets):
+    taux = nb_rejets / (nb_propres + nb_rejets)
+    return not TAUX_MIN <= taux <= TAUX_MAX
+
+
+def verifier_mois(mois):
     s3 = creer_client()
-    df = lire_parquet(s3, "silver/yellow_2025-01.parquet").to_pandas()
-    resultat = controler(df)
+    propres = lire_parquet(s3, f"silver/yellow_{mois}.parquet")
+    nb_rejets = lire_parquet(s3, f"quarantaine/yellow_{mois}.parquet").height
+
+    if taux_anormal(propres.height, nb_rejets):
+        taux = nb_rejets / (propres.height + nb_rejets)
+        print(f"AVERTISSEMENT {mois} : taux de rejet {taux:.1%} hors bornes")
+
+    resultat = controler(propres.to_pandas())
+    echecs = []
     for r in resultat.results:
-        statut = "OK" if r.success else "ECHEC"
-        colonne = r.expectation_config.kwargs.get("column", "doublons")
-        fautives = r.result.get("unexpected_count")
-        print(statut, r.expectation_config.type, colonne, "| fautives :", fautives)
-    print("Lignes :", len(df), "| Succès global :", resultat.success)
+        if r.success:
+            continue
+        regle = r.expectation_config.type
+        if regle in REGLES_AVERTISSEMENT:
+            nb = r.result["unexpected_count"]
+            print(f"AVERTISSEMENT {mois} : {nb} lignes en doublon")
+        else:
+            echecs.append(regle)
+
+    if echecs:
+        raise ValueError(f"Contrôle qualité en échec pour {mois} : {echecs}")
+    print(mois, ": qualité OK")
+
+
+if __name__ == "__main__":
+    for mois in MOIS:
+        verifier_mois(mois)
