@@ -6,3 +6,6 @@ python-dotenv==1.2.4
 requests==2.34.2
 ruff==0.17.8
 SQLAlchemy==2.1.10
+great_expectations==1.25.0
+pandas==3.1.2
+pyarrow==26.0.1
