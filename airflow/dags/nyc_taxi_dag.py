@@ -3,11 +3,22 @@ from datetime import datetime, timedelta
 from airflow.sdk import Param, dag, get_current_context, task
 
 
+def mois_a_traiter():
+    contexte = get_current_context()
+    mois = contexte["params"]["mois"]
+    if mois:
+        return mois
+    return contexte["logical_date"].strftime("%Y-%m")
+
+
 @dag(
     dag_id="nyc_taxi_pipeline",
     start_date=datetime(2025, 1, 1),
-    schedule=None,
-    params={"mois": Param("2025-01", type="string")},
+    end_date=datetime(2025, 12, 1),
+    schedule="@monthly",
+    catchup=False,
+    max_active_runs=1,
+    params={"mois": Param(None, type=["null", "string"])},
     default_args={"retries": 2, "retry_delay": timedelta(minutes=1)},
 )
 def nyc_taxi_pipeline():
@@ -15,8 +26,7 @@ def nyc_taxi_pipeline():
     def bronze():
         from bronze import envoyer_brut, telecharger
 
-        mois = get_current_context()["params"]["mois"]
-        annee, numero = map(int, mois.split("-"))
+        annee, numero = map(int, mois_a_traiter().split("-"))
         fichier = telecharger(annee, numero, dossier="/opt/airflow/data/raw")
         return envoyer_brut(fichier)
 
@@ -30,7 +40,7 @@ def nyc_taxi_pipeline():
     def qualite():
         from qualite import verifier_mois
 
-        verifier_mois(get_current_context()["params"]["mois"])
+        verifier_mois(mois_a_traiter())
 
     @task
     def gold():
