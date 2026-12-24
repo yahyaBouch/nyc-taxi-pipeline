@@ -8,3 +8,4 @@ s3config.json
 .venv-dbt/
 target/
 logs/
+.user.yml
