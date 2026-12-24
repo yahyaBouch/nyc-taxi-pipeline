@@ -5,3 +5,6 @@ data/
 .env
 .pytest_cache/
 s3config.json
+.venv-dbt/
+target/
+logs/
