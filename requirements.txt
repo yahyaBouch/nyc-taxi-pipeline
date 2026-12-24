@@ -9,3 +9,4 @@ SQLAlchemy==2.1.10
 great_expectations==1.25.0
 pandas==3.1.2
 pyarrow==26.0.1
+prefect==3.9.9
