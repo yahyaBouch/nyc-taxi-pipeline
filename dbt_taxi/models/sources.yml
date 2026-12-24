@@ -1,0 +1,7 @@
+version: 2
+
+sources:
+  - name: taxi
+    schema: public
+    tables:
+      - name: gold_resume_journalier
